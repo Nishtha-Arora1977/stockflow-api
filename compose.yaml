@@ -1,0 +1,45 @@
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: stockflow
+      POSTGRES_DB: stockflow
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Run scripts/init_env.py first}
+    ports:
+      - "127.0.0.1:55432:5432"
+    volumes:
+      - stockflow_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockflow -d stockflow"]
+      interval: 3s
+      timeout: 3s
+      retries: 15
+
+  migrate:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://stockflow:${POSTGRES_PASSWORD}@db:5432/stockflow
+      JWT_SECRET: ${JWT_SECRET:?Run scripts/init_env.py first}
+    depends_on:
+      db:
+        condition: service_healthy
+    command: ["uv", "run", "--no-sync", "alembic", "upgrade", "head"]
+
+  api:
+    build: .
+    environment:
+      DATABASE_URL: postgresql+psycopg://stockflow:${POSTGRES_PASSWORD}@db:5432/stockflow
+      JWT_SECRET: ${JWT_SECRET:?Run scripts/init_env.py first}
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      test: ["CMD", "/app/.venv/bin/python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/health/ready')"]
+      interval: 10s
+      timeout: 3s
+      retries: 5
+
+volumes:
+  stockflow_data:

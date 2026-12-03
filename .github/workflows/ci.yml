@@ -1,0 +1,34 @@
+name: Tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: stockflow
+          POSTGRES_PASSWORD: ci-only-password
+          POSTGRES_DB: stockflow_test
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U stockflow -d stockflow_test"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql+psycopg://stockflow:ci-only-password@localhost:5432/stockflow_test
+      TEST_DATABASE_URL: postgresql+psycopg://stockflow:ci-only-password@localhost:5432/stockflow_test
+      JWT_SECRET: ci-only-not-for-deployment-secret-at-least-32-characters
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --frozen
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run alembic upgrade head
+      - run: uv run alembic check
+      - run: uv run pytest -q
