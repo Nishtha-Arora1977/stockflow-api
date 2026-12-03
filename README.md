@@ -1,5 +1,7 @@
 # StockFlow API
 
+![StockFlow dashboard](docs/screenshots/dashboard.jpg)
+
 A backend project for managing products, stock, and customer orders. Built with
 Python, FastAPI, SQLAlchemy, and PostgreSQL. Designed to make backend behaviour
 easy to demonstrate: role checks, database transactions, order retries, price
@@ -147,7 +149,7 @@ production deployment it needs HTTPS/proxy configuration, login throttling,
 email verification, password-reset and token-revocation flows, monitoring,
 backups, and a deliberate policy for abandoned pending orders. Stock adjustments
 are not idempotent: check history before retrying an adjustment after a timeout.
-There is no frontend, multi-warehouse model, payment integration, or claimed
+There is no multi-warehouse model, payment integration, or claimed
 performance benchmark. Those can be added after the core flows are understood.
 
 ## Project structure
@@ -163,3 +165,24 @@ scripts/           local environment setup
 Reference documentation: [FastAPI security](https://fastapi.tiangolo.com/tutorial/security/oauth2-jwt/),
 [SQLAlchemy ORM](https://docs.sqlalchemy.org/en/20/orm/),
 [PostgreSQL explicit locking](https://www.postgresql.org/docs/16/explicit-locking.html).
+
+## Browser dashboard
+
+The app serves a responsive dashboard at **http://127.0.0.1:8000/**. It uses the
+real API for products, inventory adjustments, stock history, orders, and checkout.
+Session tokens are stored in sessionStorage for the current tab.
+
+To create a local sample workspace:
+
+```bash
+uv run python scripts/seed_demo.py
+docker compose up --build -d
+```
+
+Choose **Try demo workspace** on the sign-in page. The sample administrator is
+`demo@example.com`; the sample customer is `customer@example.com`. Their local
+demo password is `StockFlowDemo!2026`. These public sample credentials are only
+for an explicitly seeded localhost workspace. Do not seed them in a public or
+production database. Seeding will not overwrite existing accounts or reset stock.
+The dashboard includes a customer-demo switch so checkout can be tried separately
+from staff actions.
