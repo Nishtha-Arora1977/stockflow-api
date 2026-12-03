@@ -9,6 +9,14 @@ class Settings(BaseSettings):
     jwt_secret: SecretStr
     access_token_minutes: int = 30
 
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        for prefix in ("postgres://", "postgresql://"):
+            if value.startswith(prefix):
+                return "postgresql+psycopg://" + value[len(prefix) :]
+        return value
+
     @field_validator("jwt_secret")
     @classmethod
     def secure_secret(cls, value: SecretStr) -> SecretStr:

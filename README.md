@@ -186,3 +186,10 @@ for an explicitly seeded localhost workspace. Do not seed them in a public or
 production database. Seeding will not overwrite existing accounts or reset stock.
 The dashboard includes a customer-demo switch so checkout can be tried separately
 from staff actions.
+
+## Vercel deployment
+
+The root `app.py` exports the application for Vercel's FastAPI runtime. See
+[the deployment guide](docs/DEPLOYMENT.md) for project settings, hosted PostgreSQL,
+required secrets, migrations, and checks. Vercel does not run the local Docker
+database. The local demo sign-in shortcut is hidden on hosted domains.
