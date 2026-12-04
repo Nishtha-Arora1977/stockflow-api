@@ -16,9 +16,12 @@ def test_public_registration_cannot_choose_role(client):
 
 def test_register_login_and_me(client, app):
     password = "six123"
-    assert client.post(
-        "/auth/register", json={"email": "short@example.com", "password": "five5"}
-    ).status_code == 422
+    assert (
+        client.post(
+            "/auth/register", json={"email": "short@example.com", "password": "five5"}
+        ).status_code
+        == 422
+    )
     response = client.post(
         "/auth/register", json={"email": "New@EXAMPLE.com", "password": password}
     )
