@@ -15,17 +15,21 @@ def test_public_registration_cannot_choose_role(client):
 
 
 def test_register_login_and_me(client, app):
+    password = "six123"
+    assert client.post(
+        "/auth/register", json={"email": "short@example.com", "password": "five5"}
+    ).status_code == 422
     response = client.post(
-        "/auth/register", json={"email": "New@EXAMPLE.com", "password": PASSWORD}
+        "/auth/register", json={"email": "New@EXAMPLE.com", "password": password}
     )
     assert response.status_code == 201
     assert response.json()["role"] == "customer"
     assert "password_hash" not in response.json()
     with app.state.sessions() as db:
         user = db.get(User, response.json()["id"])
-        assert user.password_hash != PASSWORD
+        assert user.password_hash != password
         assert user.password_hash.startswith("$argon2")
-    token = client.post("/auth/token", data={"username": "new@example.com", "password": PASSWORD})
+    token = client.post("/auth/token", data={"username": "new@example.com", "password": password})
     assert token.status_code == 200
     headers = {"Authorization": "Bearer " + token.json()["access_token"]}
     assert client.get("/auth/me", headers=headers).json()["email"] == "new@example.com"

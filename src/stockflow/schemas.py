@@ -12,7 +12,7 @@ class StrictInput(BaseModel):
 class Register(StrictInput):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=False)
     email: EmailStr
-    password: str = Field(min_length=10, max_length=128)
+    password: str = Field(min_length=6, max_length=128)
 
     @field_validator("email")
     @classmethod
